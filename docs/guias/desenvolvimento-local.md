@@ -1,6 +1,6 @@
 # Desenvolvimento local
 
-Este guia é para pessoas autorizadas a acessar o repositório privado e contribuir com os guias e o catálogo. Não é necessário obter o código para consultar a documentação pública.
+Este guia orienta a execução local dos guias e do catálogo a partir do repositório público. Não é necessário obter o código para consultar a documentação de uso no site. A instalação dos pacotes distribuídos continua sujeita às permissões do registry privado.
 
 ## Preparação
 
