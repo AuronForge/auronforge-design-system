@@ -1,0 +1,20 @@
+import { readFile, appendFile } from 'node:fs/promises';
+import { createGitHubClient, collectSnapshot, executePlan } from './github.mjs';
+import { planPullRequests } from '../lib/pr-planner.mjs';
+
+const payload = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, 'utf8'));
+const isDispatch = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+const dryRun = process.env.AUTOMATION_DRY_RUN !== 'false';
+const previewBranch = process.env.AUTOMATION_PREVIEW_BRANCH;
+if (previewBranch && !dryRun) throw new Error('Branch de prévia só é aceita em dry run');
+if (!dryRun && !['push', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME)) throw new Error('Escritas não são permitidas neste evento');
+const branch = previewBranch || (isDispatch ? payload.inputs?.branch : payload.ref?.replace(/^refs\/heads\//, '') || payload.pull_request?.head?.ref);
+if (!branch || !/^[A-Za-z0-9_./-]+$/.test(branch)) throw new Error('Branch de evento inválida');
+const event = { branch, sha: isDispatch || previewBranch ? undefined : payload.after || payload.pull_request?.head?.sha, deleted: Boolean(payload.deleted) };
+const api = createGitHubClient({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GH_TOKEN });
+const snapshot = await collectSnapshot(api, process.env.GITHUB_REPOSITORY, event);
+const plan = planPullRequests(snapshot, event);
+const results = await executePlan(api, plan, { dryRun });
+const summary = { dryRun, branch, actions: plan.actions, notes: plan.notes, results };
+console.log(JSON.stringify(summary, null, 2));
+if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `## Reconciliação de PRs\n\n\`\`\`json\n${JSON.stringify(summary, null, 2)}\n\`\`\`\n`);

@@ -1,0 +1,11 @@
+{
+  "name": "@auronforge/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/AuronForge/auronforge-design-system.git", "directory": "packages/tokens" },
+  "files": ["dist", "README.md"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }, "./tokens.css": "./dist/tokens.css" },
+  "publishConfig": { "registry": "https://npm.pkg.github.com", "tag": "experimental" },
+  "scripts": { "typecheck": "tsc --noEmit", "build": "tsc && node ../../scripts/build-tokens.mjs" }
+}

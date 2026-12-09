@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "module": "ESNext", "moduleResolution": "Bundler", "jsx": "react-jsx", "noEmit": true, "types": ["vite/client"], "paths": { "@auronforge/react": ["../../packages/react/src/index.ts"] } },
+  "include": ["src/**/*.tsx", "src/**/*.ts"]
+}

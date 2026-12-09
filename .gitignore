@@ -1,0 +1,45 @@
+# Dependências npm (lockfile deve ser versionado)
+node_modules/
+
+# Build de pacotes, apps e Storybook
+dist/
+build/
+storybook-static/
+.vite/
+*.tsbuildinfo
+*.tgz
+
+# Cobertura e resultados gerados por Vitest/Playwright
+coverage/
+.nyc_output/
+playwright-report/
+playwright/.cache/
+test-results/
+blob-report/
+
+# Autenticação local e arquivos de ambiente
+.env
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+.npmrc.local
+!.npmrc.example
+playwright/.auth/
+
+# Logs e caches locais
+*.log
+.npm/
+.cache/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+
+# Snapshots e lockfiles não são ignorados: exigem versionamento e revisão.
+
+# Relatórios de execução da plataforma
+reports/

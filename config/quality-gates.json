@@ -1,0 +1,13 @@
+{
+  "stage": "bootstrap",
+  "gates": {
+    "component-unit-coverage": { "status": "pending", "evidence": null },
+    "component-browser": { "status": "pending", "evidence": null },
+    "react-contracts": { "status": "pending", "evidence": null },
+    "visual-review": { "status": "pending", "evidence": null },
+    "manual-accessibility": { "status": "pending", "evidence": null },
+    "figma": { "status": "pending", "evidence": null },
+    "consumer-acceptance": { "status": "pending", "evidence": null },
+    "distribution-license": { "status": "pending", "evidence": null }
+  }
+}

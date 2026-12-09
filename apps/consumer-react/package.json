@@ -1,0 +1,8 @@
+{
+  "name": "@auronforge/consumer-react",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@auronforge/react": "0.0.0", "react": "19.3.1", "react-dom": "19.3.1" },
+  "scripts": { "dev": "vite --host 127.0.0.1", "build": "vite build", "typecheck": "tsc --noEmit", "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort" }
+}

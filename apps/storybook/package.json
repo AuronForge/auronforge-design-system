@@ -1,0 +1,7 @@
+{
+  "name": "@auronforge/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "storybook dev --port 6006 --no-open --disable-telemetry", "build": "storybook build --disable-telemetry --output-dir storybook-static", "typecheck": "tsc --noEmit" }
+}

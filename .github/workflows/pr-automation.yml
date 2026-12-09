@@ -1,0 +1,56 @@
+name: PR Automation
+
+on:
+  push:
+    branches: ['feature/**', 'fix/**', 'chore/**', 'hotfix/**', develop, main, 'release/**']
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch a reconciliar
+        required: true
+        type: string
+      dry_run:
+        description: Apenas apresentar o plano
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    name: Propor PRs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: afds-pr-reconciliation
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout somente da base revisada
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          persist-credentials: false
+      - name: Node fixado
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Conferir bootstrap da automação
+        id: source
+        run: |
+          if [ -f scripts/automation/reconcile.mjs ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo 'Automação aguardando integração da implementação em develop; nenhuma escrita realizada.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Reconciliar branches e propor PRs
+        if: steps.source.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTOMATION_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+        run: node scripts/automation/reconcile.mjs

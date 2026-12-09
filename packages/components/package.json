@@ -1,0 +1,12 @@
+{
+  "name": "@auronforge/components",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/AuronForge/auronforge-design-system.git", "directory": "packages/components" },
+  "files": ["dist", "README.md"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "publishConfig": { "registry": "https://npm.pkg.github.com", "tag": "experimental" },
+  "dependencies": { "@auronforge/tokens": "0.0.0", "lit": "3.3.3" },
+  "scripts": { "typecheck": "tsc --noEmit", "build": "tsc" }
+}
