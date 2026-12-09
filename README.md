@@ -36,6 +36,8 @@ npm run dev --workspace @auronforge/consumer-react
 
 ## Documentação de uso e desenvolvimento
 
+- [Guias para usuários](docs/guias/introducao.md): introdução, instalação, acesso, integração, tokens e atualização; publicados junto ao catálogo Storybook em um único site público. O repositório de código é público; a distribuição dos pacotes continua planejada como privada.
+- [Publicação do site na Vercel](docs/publicacao-do-site.md): build, previews e publicação manual do endereço oficial.
 - [Índice de uso](docs/README.md): pacotes, catálogo e limites atuais.
 - [Desenvolvimento e comandos](docs/desenvolvimento.md): instalação, builds, checks e preparação de artefatos.
 - READMEs dos pacotes e histórias/exemplos do Storybook permanecem junto ao código.
