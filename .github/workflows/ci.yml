@@ -67,6 +67,8 @@ jobs:
         run: npm run ci:bootstrap
       - name: Preparar navegadores da versão fixada
         run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Guias de uso no Storybook
+        run: npm run test:docs
       - name: Smoke do consumidor de preparação
         run: npm run test:integration
       - name: axe na página de preparação
@@ -80,6 +82,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           path: reports/release-bundle/
+      - name: Site estático de documentação para revisão
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: apps/storybook/storybook-static/
       - name: Estado dos gates de entrega
         if: always()
         run: |

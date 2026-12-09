@@ -4,14 +4,23 @@ Este diretório reúne instruções atuais de uso e desenvolvimento relacionadas
 
 ## Navegação
 
+- [Introdução para usuários](guias/introducao.md)
+- [Instalação e acesso aos pacotes](guias/instalacao.md)
+- [React e Web Components](guias/integracao.md)
+- [Tokens e temas](guias/tokens-e-temas.md)
+- [Atualização de versões](guias/atualizacao.md)
+- [Desenvolvimento local dos guias](guias/desenvolvimento-local.md)
 - [Tokens](../packages/tokens/README.md)
 - [Web Components](../packages/components/README.md)
 - [Adapter React](../packages/react/README.md)
 - [Desenvolvimento e comandos](desenvolvimento.md)
+- [Publicação do site na Vercel](publicacao-do-site.md)
 - [Storybook](../apps/storybook/): catálogo e histórias junto ao código
 - [Consumidor React](../apps/consumer-react/): ambiente de provas e integração
 
-Os pacotes estão em preparação, privados em 0.0.0, sem componentes/wrappers implementados ou distribuição publicada. Portanto ainda não existe um guia de instalação de uma versão distribuída ou API pública de componentes a apresentar como disponível.
+Os guias são publicados junto ao catálogo Storybook em um único site público na Vercel. Seus textos ficam em docs/guias e são importados pelas páginas MDX do Storybook, sem duplicação do conteúdo. O repositório e os pacotes permanecem privados.
+
+Os pacotes estão em preparação, privados em 0.0.0, sem componentes/wrappers implementados ou distribuição publicada. O guia de instalação explica a preparação de acesso e identifica os comandos que só poderão ser usados após a primeira distribuição confirmada. Nenhuma API pública de componente é apresentada como disponível.
 
 ## Onde documentar cada assunto
 
