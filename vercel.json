@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install --global npm@11.19.1 && npm ci --ignore-scripts --no-fund",
+  "buildCommand": "npm run build:storybook",
+  "outputDirectory": "apps/storybook/storybook-static",
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
+}
