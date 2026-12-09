@@ -18,7 +18,7 @@ Este diretório reúne instruções atuais de uso e desenvolvimento relacionadas
 - [Storybook](../apps/storybook/): catálogo e histórias junto ao código
 - [Consumidor React](../apps/consumer-react/): ambiente de provas e integração
 
-Os guias são publicados junto ao catálogo Storybook em um único site público na Vercel. Seus textos ficam em docs/guias e são importados pelas páginas MDX do Storybook, sem duplicação do conteúdo. O repositório e os pacotes permanecem privados.
+Os guias são publicados junto ao catálogo Storybook em um único site público na Vercel. Seus textos ficam em docs/guias e são importados pelas páginas MDX do Storybook, sem duplicação do conteúdo. O repositório de código é público por decisão do mantenedor; a distribuição dos pacotes continua planejada como privada. A documentação de gestão permanece no repositório separado.
 
 Os pacotes estão em preparação, privados em 0.0.0, sem componentes/wrappers implementados ou distribuição publicada. O guia de instalação explica a preparação de acesso e identifica os comandos que só poderão ser usados após a primeira distribuição confirmada. Nenhuma API pública de componente é apresentada como disponível.
 

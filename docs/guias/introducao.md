@@ -28,6 +28,6 @@ No menu Guias, consulte:
 | @auronforge/components | Núcleo de Web Components com Lit |
 | @auronforge/react | Adapter oficial para React com @lit/react |
 
-A documentação de uso é pública. O acesso ao código e à distribuição dos pacotes permanece privado e depende de autorização. Acesso ao site não concede acesso aos pacotes.
+A documentação de uso e o repositório de código são públicos. A distribuição dos pacotes continua planejada como privada e depende de autorização. Consultar o código ou o site não concede acesso aos pacotes no registry.
 
 Os guias refletem o estado inicial do projeto. Não representam uma declaração de maturidade Stable ou de compatibilidade já comprovada dos futuros componentes.

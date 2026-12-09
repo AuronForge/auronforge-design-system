@@ -1,6 +1,6 @@
 # Publicação do site de uso
 
-O site público reúne os guias de docs/guias e o catálogo Storybook. O repositório e os pacotes AuronForge permanecem privados. O app consumidor React não faz parte desta hospedagem.
+O site público reúne os guias de docs/guias e o catálogo Storybook. O repositório de código é público por decisão do mantenedor; a distribuição dos pacotes continua planejada como privada. O app consumidor React não faz parte desta hospedagem.
 
 ## Configuração de build
 
@@ -22,7 +22,9 @@ Antes de publicar, confira projeto/equipe de destino, SHA de main, execução CI
 
 ## Disponibilidade da integração
 
-A tentativa de conectar o repositório privado da organização à equipe Vercel atual foi recusada por repo_owned_by_org: a equipe usa Hobby e essa integração exige Pro. Este PR prepara os arquivos e o build; não configura um projeto existente, inicia plano pago ou muda a visibilidade do código. A ativação da hospedagem depende de uma equipe/plano compatível escolhido pelo mantenedor.
+A integração Git utiliza o repositório público escolhido pelo mantenedor. A visibilidade pública do código não altera o destino privado planejado para os pacotes npm. Antes da primeira distribuição, conferir a visibilidade e os acessos do pacote no GitHub Packages.
+
+Ao configurar ou recriar o projeto Vercel, use framework Other, raiz do monorepo, build:storybook e a saída apps/storybook/storybook-static. O preset Vite com npm run build e saída dist na raiz executa o build geral do workspace e não encontra a saída do catálogo.
 
 O estado operacional e a decisão ficam registrados no repositório de gestão. Não trate o merge destes arquivos como prova de deployment realizado.
 
