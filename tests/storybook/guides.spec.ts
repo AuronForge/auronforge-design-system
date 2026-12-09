@@ -24,7 +24,7 @@ test('instalação diferencia o guia público dos pacotes ainda não distribuíd
   const guide = Object.values(index.entries).find((entry) => entry.type === 'docs' && entry.title === 'Guias/Instalação e acesso');
   if (!guide) throw new Error('Guia de instalação ausente do índice publicado');
   await page.goto(`/iframe.html?id=${encodeURIComponent(guide.id)}&viewMode=docs`);
-  await expect(page.getByRole('heading', { name: 'Instalação e acesso', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /Instalação e acesso$/ })).toBeVisible();
   await expect(page.locator('.sbdocs-content')).toContainText('Ainda não existe uma versão distribuída');
   await expect(page.locator('.sbdocs-content')).toContainText('VERSAO_CONFIRMADA');
   await expect(page.locator('.sbdocs-content')).toContainText('read:packages');
