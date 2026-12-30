@@ -105,8 +105,30 @@ jobs:
       - name: Audit full lockfile for critical vulnerabilities
         run: npm audit --audit-level=critical
 
-      - name: Dependency Review (public PRs)
+      - name: Check Dependency Review availability
+        id: review
         if: github.event_name == 'pull_request' && !github.event.repository.private
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { base, head } = context.payload.pull_request;
+            try {
+              await github.request('GET /repos/{owner}/{repo}/dependency-graph/compare/{basehead}', {
+                ...context.repo, basehead: base.sha + '...' + head.sha, per_page: 1,
+              });
+              core.setOutput('available', 'true');
+            } catch (error) {
+              if (error.status !== 403 || error.response?.headers?.['x-ratelimit-remaining'] === '0') throw error;
+              core.warning('Dependency Review indisponível (403). Auditando todo o lockfile com limite high.');
+              core.setOutput('available', 'false');
+            }
+
+      - name: Audit all npm dependencies when Dependency Review is unavailable
+        if: steps.review.outputs.available == 'false'
+        run: npm audit --include=dev --audit-level=high
+
+      - name: Dependency Review (public PRs)
+        if: steps.review.outputs.available == 'true'
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
