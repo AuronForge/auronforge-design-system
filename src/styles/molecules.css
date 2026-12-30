@@ -1,0 +1,116 @@
+@import './atoms.css';
+
+[data-af-theme] :is(.af-brand-lockup, .af-action-group) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--af-space-3);
+  min-inline-size: 0;
+}
+
+[data-af-theme] .af-brand-lockup {
+  display: inline-flex;
+  max-inline-size: 100%;
+}
+
+[data-af-theme] .af-brand-lockup:where(a) {
+  min-block-size: 44px;
+}
+
+[data-af-theme] .af-brand-lockup:where(a):hover {
+  text-decoration: none;
+}
+
+[data-af-theme]
+  :is(
+    .af-section-header,
+    .af-section-header-copy,
+    .af-section-header-aside,
+    .af-timeline-step,
+    .af-pillar-card
+  ) {
+  display: grid;
+  align-content: start;
+  gap: var(--af-space-3);
+  min-inline-size: 0;
+}
+
+[data-af-theme] .af-section-header {
+  align-items: end;
+  gap: var(--af-space-4);
+}
+
+[data-af-theme] .af-section-header-aside {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 769px) {
+  [data-af-theme] .af-section-header[data-layout='split']:has(> .af-section-header-aside) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+    gap: var(--af-space-8);
+  }
+}
+
+[data-af-theme] .af-contact-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--af-space-3);
+  min-inline-size: 0;
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+}
+
+[data-af-theme] .af-contact-item[data-contact-variant='card'] {
+  padding: var(--af-space-3) var(--af-space-4);
+  background: var(--af-surface);
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius-lg);
+  color: var(--af-heading);
+  text-decoration: none;
+  transition:
+    border-color var(--af-duration-normal) var(--af-easing),
+    color var(--af-duration-normal) var(--af-easing);
+}
+
+[data-af-theme] .af-contact-item[data-contact-variant='card']:hover {
+  border-color: var(--af-link-hover);
+  color: var(--af-link-hover);
+  text-decoration: none;
+}
+
+[data-af-theme] .af-contact-item[data-contact-variant='card']:hover .af-contact-label {
+  text-decoration: underline;
+}
+
+[data-af-theme] .af-contact-copy {
+  display: grid;
+  min-inline-size: 0;
+}
+
+[data-af-theme] .af-contact-label {
+  font-weight: var(--af-weight-semibold);
+}
+
+[data-af-theme] .af-contact-arrow {
+  margin-inline-start: auto;
+}
+
+[data-af-theme] .af-pillar-card {
+  padding: var(--af-space-6);
+}
+
+[data-af-theme] .af-pillar-icon {
+  color: var(--af-accent);
+}
+
+[data-af-theme] .af-pillar-icon-box {
+  box-sizing: border-box;
+  inline-size: var(--af-space-12);
+  block-size: var(--af-space-12);
+  padding: var(--af-space-2);
+  border: 1px solid var(--af-color-ice-border);
+  border-radius: var(--af-radius-sm);
+  background: var(--af-color-ice);
+  color: var(--af-color-action);
+}

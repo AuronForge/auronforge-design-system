@@ -1,0 +1,40 @@
+<style>
+  .af-sb-portal-back {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #171e26;
+    border: 1px solid #4b586a;
+    color: #ffc400;
+    font:
+      600 12px/1 system-ui,
+      -apple-system,
+      sans-serif;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition:
+      border-color 150ms ease,
+      background 150ms ease;
+  }
+  .af-sb-portal-back:hover {
+    background: #202c3b;
+    border-color: #ffc400;
+  }
+</style>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('.af-sb-portal-back')) return
+    const link = document.createElement('a')
+    link.className = 'af-sb-portal-back'
+    link.href = '/'
+    link.target = '_self'
+    link.textContent = '← Voltar ao Portal'
+    document.body.appendChild(link)
+  })
+</script>

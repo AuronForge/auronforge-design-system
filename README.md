@@ -1,5 +1,108 @@
 # AuronForge Design System
 
-Biblioteca de componentes React e tokens de design para os produtos da AuronForge.
+Biblioteca privada de estilos e **29 componentes** para o Institucional e o AI Hub. Use CSS com HTML ou os componentes React 19 com tipos TypeScript.
 
-A branch `main` recebe versões aprovadas. O código e a documentação em desenvolvimento estão na [branch develop](https://github.com/AuronForge/auronforge-design-system/tree/develop).
+[Portal](site/index.html) · [Instalação](docs/instalacao.md) · [Guia de uso](docs/uso.md) · [Changelog](CHANGELOG.md) · [Tokens](src/tokens.json)
+
+## Início rápido
+
+Execute `npm run portal` para compilar e abrir o portal completo localmente (documentação SPA estilo MUI + Storybook em `/storybook/` + API TypeDoc em `/api/`).
+
+Para integrar o pacote `0.5.0` em uma aplicação vizinha com React 19:
+
+```sh
+npm install --install-links "../auronforge-design-system"
+```
+
+```tsx
+import '@auronforge/design-system/styles.css'
+import { Button } from '@auronforge/design-system/react'
+
+export function Voltar() {
+  return (
+    <div data-af-theme>
+      <Button href="/">Voltar ao início</Button>
+    </div>
+  )
+}
+```
+
+## Organização por função (estilo MUI)
+
+Os 29 componentes são organizados por função de interface no portal e no Storybook:
+
+| Categoria                   | Qtd. | Componentes                                                                                                                                   |
+| --------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inputs (Ações)**          | 3    | `Button`, `IconButton`, `ActionGroup`                                                                                                         |
+| **Data Display (Exibição)** | 11   | `Typography`, `Eyebrow`, `Badge`, `Icon`, `BrandLogo`, `BrandLockup`, `BulletList`, `PrincipleMark`, `ContactItem`, `Divider`, `DotSeparator` |
+| **Surfaces (Superfícies)**  | 7    | `PillarCard`, `SectionHeader`, `HeroSection`, `PillarGrid`, `TimelineStep`, `TimelineSection`, `ContactSection`                               |
+| **Navigation (Navegação)**  | 4    | `Link`, `SkipLink`, `SiteHeader`, `SiteFooter`                                                                                                |
+| **Layout**                  | 3    | `PageShell`, `Section`, `StepTrack`                                                                                                           |
+| **Utils (Utilitários)**     | 1    | `VisuallyHidden`                                                                                                                              |
+
+## Scripts principais
+
+```sh
+npm run dev              # Servidor Vite de desenvolvimento da documentação (SPA)
+npm run storybook        # Storybook em modo dev (porta 6006)
+npm run build            # Gera pacote em dist/ e site em site/
+npm run build:portal     # Gera site/, site/storybook e site/api
+npm run portal           # Compila todo o portal e inicia vite preview local
+npm run preview:portal   # Inicia vite preview do portal já compilado
+npm run format           # Formata todos os arquivos com Prettier
+npm run format:check     # Verifica formatação (bloqueante no CI)
+npm run lint             # Executa ESLint (TS + Hooks + JSX A11y) e Stylelint (CSS)
+npm run typecheck        # Valida contratos estritos de TypeScript
+npm run verify:exports   # Valida entrypoints públicos e exports em dist/
+npm run test:coverage    # Executa Vitest com gate de cobertura V8 >= 90%
+npm test                 # Cobertura >= 90% + Typecheck estrito
+npm run ci               # Reproduz localmente todo o Quality Gate da esteira
+npm run rulesets:dry-run # Exibe JSON dos Rulesets GitFlow para o GitHub
+npm run rulesets:apply   # Aplica Branch Rulesets no GitHub via GitHub CLI (gh)
+```
+
+## GitFlow, Quality Gates & CI/CD (Vercel)
+
+A governança do repositório é dividida em 3 workflows modulares em `.github/workflows/`:
+
+1. **[quality-gate.yml](.github/workflows/quality-gate.yml)** — Gate obrigatório bloqueante em todos os PRs e pushes:
+   - **Branch & PR Title Policy** ([scripts/check-branch-policy.mjs](scripts/check-branch-policy.mjs)): valida origem/destino estritos do GitFlow e título no padrão **Conventional Commits**.
+   - **Formatters & Linters**: `Prettier`, `ESLint 9` (`typescript-eslint` + `react-hooks` + `jsx-a11y`) com `--max-warnings 0` e `Stylelint`.
+   - **Typecheck & Contrato Público**: `tsc --noEmit` + validação dos 8 entrypoints em `dist/` ([scripts/verify-package-exports.mjs](scripts/verify-package-exports.mjs)) + `npm pack --dry-run`.
+   - **Cobertura de Testes Unitários `>= 90%`**: `Vitest` + `@vitest/coverage-v8` exigindo mínimo de **90%** em `lines`, `statements`, `functions` e `branches`, com relatório publicado no resumo do PR.
+   - **Build Integral & Auditoria de Segurança**: compilação de `site/` + `Storybook` + `TypeDoc` e `npm audit` / `dependency-review`.
+   - **Quality Gate Verdict**: check agregador único exigido pelos Rulesets antes de qualquer aprovação/merge.
+2. **[gitflow-automation.yml](.github/workflows/gitflow-automation.yml)** — Automação de PRs e Releases:
+   - **`feature/*` → `develop`**: PR manual validado pelo Quality Gate; exige aprovação humana após o gate ficar verde.
+   - **`develop` → `release/vX.Y.Z` → `main`**: ao criar/enviar push para `release/*` (ou acionar _Actions → Cut release/\* from develop_), roda o Quality Gate e **abre automaticamente o PR `release/* → main`** aguardando aprovação humana.
+   - **`hotfix/*` → `main` + `develop` (Dual-PR)**: ao abrir um PR `hotfix/* → main`, o workflow **abre automaticamente o PR gêmeo `hotfix/* → develop`** (ambos exigem Quality Gate verde + aprovação humana).
+   - **Pós-merge em `main`**: cria automaticamente a **Git Tag + GitHub Release** (`vX.Y.Z`) e, caso `main` tenha commits além de `develop`, abre PR automático de sincronização `main → develop`.
+3. **[cd-vercel.yml](.github/workflows/cd-vercel.yml)** — Deploy automatizado na Vercel via [vercel.json](vercel.json):
+   - Push em **`develop`** ou **`release/*`** → Quality Gate → **Vercel Preview** (comentando a URL de homologação no PR de release).
+   - Push em **`main`** → Quality Gate → **Vercel Production**.
+
+### Matriz de Transições GitFlow
+
+| Origem (`head`)          | Destino (`base`) | Permitido? | Automação & Ambiente                                                     |
+| ------------------------ | ---------------- | :--------: | ------------------------------------------------------------------------ |
+| `feature/*`              | `develop`        |    Sim     | Quality Gate + Aprovação humana → Deploy **Vercel Preview**              |
+| `feature/*` ou `develop` | `main`           | Bloqueado  | Rejeitado pelo `Branch & PR Title Policy`                                |
+| `develop` / `fix/*`      | `release/*`      |    Sim     | Estabilização de Release Candidate + **Vercel Preview**                  |
+| `release/*`              | `main`           |    Sim     | Auto-PR após gate verde + Aprovação humana → **Vercel Production** + Tag |
+| `hotfix/*`               | `main`           |    Sim     | Abre automaticamente PR gêmeo `hotfix/* → develop`                       |
+| `hotfix/*` / `main`      | `develop`        |    Sim     | Backport / sincronização pós-release com gate + aprovação                |
+
+### Configuração no GitHub + Vercel
+
+1. **Vincule o projeto na Vercel**:
+   ```sh
+   npx vercel link
+   ```
+2. **Cadastre os Secrets em _GitHub → Settings → Secrets and variables → Actions_**:
+   - `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (obrigatórios para deploy na Vercel).
+   - `GITFLOW_PAT` _(recomendado)_: Fine-grained Personal Access Token com permissões `Contents: Read and write` e `Pull requests: Read and write` para que PRs abertos automaticamente disparem eventos `pull_request` nativamente no GitHub.
+3. **Ative os Branch Rulesets (`main`, `develop` e `release/*`) com 1 comando**:
+   ```sh
+   npm run rulesets:apply -- --repo <owner>/<repo>
+   ```
+   Isso exige **1+ aprovação humana**, invalida aprovações anteriores a cada novo push (`dismiss_stale_reviews_on_push`), bloqueia `force-push`/deleção e exige o status check **`Quality Gate Verdict`** verde antes do merge.
