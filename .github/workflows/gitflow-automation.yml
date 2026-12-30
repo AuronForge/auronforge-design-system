@@ -12,9 +12,10 @@ on:
       - 'release/**'
       - main
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, synchronize, closed]
     branches:
       - main
+      - develop
 
 permissions:
   contents: write
@@ -22,15 +23,35 @@ permissions:
   issues: write
 
 jobs:
+  merged-feature-gate:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.base.ref == 'develop' &&
+      startsWith(github.event.pull_request.head.ref, 'feature/')
+    uses: ./.github/workflows/quality-gate.yml
+    permissions:
+      contents: read
+
   cut-release-branch:
-    name: Cut release/* from develop
-    if: github.event_name == 'workflow_dispatch'
+    name: Promote develop to release
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    needs: merged-feature-gate
+    if: >-
+      !cancelled() && (github.event_name == 'workflow_dispatch' ||
+      needs.merged-feature-gate.result == 'success')
+    concurrency:
+      group: promote-develop
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout develop
         uses: actions/checkout@v4
         with:
-          ref: develop
+          ref: ${{ github.event.pull_request.merge_commit_sha || 'develop' }}
           fetch-depth: 0
           token: ${{ secrets.GITFLOW_PAT || github.token }}
 
@@ -40,10 +61,21 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      - name: Promote to active release or calculate next version
+        id: plan
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITFLOW_PAT || github.token }}
+          script: |
+            const { planRelease } = await import(process.cwd() + '/scripts/plan-release.mjs');
+            await planRelease({ github, context, core });
+
       - name: Validate & create release/vX.Y.Z branch
+        if: inputs.release_version || steps.plan.outputs.version
         id: cut
         env:
-          RAW_VERSION: ${{ inputs.release_version }}
+          RAW_VERSION: ${{ inputs.release_version || steps.plan.outputs.version }}
         run: |
           clean_ver="${RAW_VERSION#v}"
           if ! echo "$clean_ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
@@ -61,13 +93,14 @@ jobs:
           fi
 
           git checkout -b "$branch_name"
+          HUSKY=0 npm ci
           current_ver=$(node -p "require('./package.json').version")
           if [ "$current_ver" != "$clean_ver" ]; then
             npm version "$clean_ver" --no-git-tag-version
           fi
 
           node scripts/generate-changelog.mjs --version "$clean_ver"
-          npx prettier --write CHANGELOG.md package.json package-lock.json
+          npx prettier --write CHANGELOG.md package.json
 
           if ! git diff --quiet; then
             git add package.json package-lock.json CHANGELOG.md
@@ -77,17 +110,18 @@ jobs:
           notes_file="/tmp/release-notes-${clean_ver}.md"
           node scripts/generate-changelog.mjs --version "$clean_ver" --release-notes > "$notes_file"
 
-          git push -u origin "$branch_name"
           echo "branch=$branch_name" >> "$GITHUB_OUTPUT"
           echo "version=$clean_ver" >> "$GITHUB_OUTPUT"
           echo "notes_file=$notes_file" >> "$GITHUB_OUTPUT"
 
       - name: Run Quality Gate before opening PR to main
+        if: steps.cut.outputs.branch
         run: |
-          npm ci
           npm run ci
+          git push -u origin HEAD
 
       - name: Open Release PR (release/* -> main) awaiting human approval
+        if: steps.cut.outputs.branch
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITFLOW_PAT || github.token }}
@@ -136,6 +170,19 @@ jobs:
               .addHeading(`Release PR criado: #${pr.data.number}`, 3)
               .addRaw(`- **Origem:** \`${head}\`\n- **Destino:** \`main\`\n- **URL:** ${pr.data.html_url}\n`)
               .write();
+
+      - name: Dispatch release preview when the built-in token suppressed the push event
+        if: steps.cut.outputs.branch
+        uses: actions/github-script@v7
+        env:
+          USING_PAT: ${{ secrets.GITFLOW_PAT != '' }}
+          RELEASE_BRANCH: ${{ steps.cut.outputs.branch }}
+        with:
+          script: |
+            if (process.env.USING_PAT === 'true') return;
+            await github.rest.actions.createWorkflowDispatch({
+              ...context.repo, workflow_id: 'cd-vercel.yml', ref: process.env.RELEASE_BRANCH,
+            });
 
   release-push-gate:
     name: Validate release/* Quality Gate
@@ -198,6 +245,7 @@ jobs:
     name: Dual-PR · Auto-open hotfix/* -> develop
     if: >-
       github.event_name == 'pull_request' &&
+      github.event.action != 'closed' &&
       github.event.pull_request.base.ref == 'main' &&
       startsWith(github.event.pull_request.head.ref, 'hotfix/')
     runs-on: ubuntu-latest
