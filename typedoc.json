@@ -1,0 +1,17 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/react.ts"],
+  "out": "site/api",
+  "name": "AuronForge Design System · API",
+  "titleLink": "/",
+  "navigationLinks": {
+    "← Voltar ao Portal": "/",
+    "Componentes": "/componentes",
+    "Tema & Tokens": "/tema",
+    "Storybook": "/storybook/index.html"
+  },
+  "includeVersion": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "skipErrorChecking": false
+}

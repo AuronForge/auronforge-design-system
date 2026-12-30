@@ -1,0 +1,171 @@
+name: CD · Vercel Portal
+
+on:
+  push:
+    branches:
+      - develop
+      - 'release/**'
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: cd-vercel-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  quality-gate:
+    name: Pre-Deploy Quality Gate
+    uses: ./.github/workflows/quality-gate.yml
+
+  deploy-preview:
+    name: Deploy Vercel Preview (develop / release/*)
+    needs: quality-gate
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Validate Vercel secrets
+        run: |
+          missing=""
+          [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
+          [ -z "$VERCEL_ORG_ID" ] && missing="$missing VERCEL_ORG_ID"
+          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub Secrets:$missing"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel environment configuration (Preview)
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+
+      - name: Build project artifacts for Vercel (Preview)
+        run: vercel build --token="$VERCEL_TOKEN"
+
+      - name: Deploy prebuilt portal to Vercel Preview
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN" | tail -n 1 | tr -d '\r')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Preview Deploy (Vercel)"
+            echo "- **Branch:** \`${GITHUB_REF_NAME}\`"
+            echo "- **Portal:** $url"
+            echo "- **Storybook:** ${url}/storybook/"
+            echo "- **API (TypeDoc):** ${url}/api/"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment Release Candidate Preview URL on open Release PR
+        if: startsWith(github.ref, 'refs/heads/release/')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const head = context.ref.replace('refs/heads/', '');
+            const url = '${{ steps.deploy.outputs.url }}';
+            const { owner, repo } = context.repo;
+            const prs = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${head}`,
+              base: 'main',
+            });
+            for (const pr of prs.data) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: [
+                  `🚀 **Release Candidate Preview (Vercel)** publicado para \`${head}\`:`,
+                  `- **Portal SPA:** ${url}`,
+                  `- **Storybook:** ${url}/storybook/`,
+                  `- **TypeDoc API:** ${url}/api/`,
+                ].join('\n'),
+              });
+            }
+
+  deploy-production:
+    name: Deploy Vercel Production (main)
+    needs: quality-gate
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Validate Vercel secrets
+        run: |
+          missing=""
+          [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
+          [ -z "$VERCEL_ORG_ID" ] && missing="$missing VERCEL_ORG_ID"
+          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub Secrets:$missing"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel environment configuration (Production)
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build project artifacts for Vercel (Production)
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy prebuilt portal to Vercel Production
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n 1 | tr -d '\r')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Production Deploy (Vercel)"
+            echo "- **Branch:** \`main\`"
+            echo "- **Portal:** $url"
+            echo "- **Storybook:** ${url}/storybook/"
+            echo "- **API (TypeDoc):** ${url}/api/"
+          } >> "$GITHUB_STEP_SUMMARY"

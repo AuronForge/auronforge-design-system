@@ -1,0 +1,355 @@
+name: GitFlow · PR & Release Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Versão SemVer para cortar release a partir de develop (ex: 0.6.0)'
+        required: true
+        type: string
+  push:
+    branches:
+      - 'release/**'
+      - main
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  cut-release-branch:
+    name: Cut release/* from develop
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+          token: ${{ secrets.GITFLOW_PAT || github.token }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Validate & create release/vX.Y.Z branch
+        id: cut
+        env:
+          RAW_VERSION: ${{ inputs.release_version }}
+        run: |
+          clean_ver="${RAW_VERSION#v}"
+          if ! echo "$clean_ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::Versão inválida '$RAW_VERSION'. Use formato SemVer (ex: 0.6.0)."
+            exit 1
+          fi
+          branch_name="release/v${clean_ver}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin "$branch_name" >/dev/null 2>&1; then
+            echo "::error::A branch '$branch_name' já existe no repositório remoto."
+            exit 1
+          fi
+
+          git checkout -b "$branch_name"
+          current_ver=$(node -p "require('./package.json').version")
+          if [ "$current_ver" != "$clean_ver" ]; then
+            npm version "$clean_ver" --no-git-tag-version
+          fi
+
+          node scripts/generate-changelog.mjs --version "$clean_ver"
+          npx prettier --write CHANGELOG.md package.json package-lock.json
+
+          if ! git diff --quiet; then
+            git add package.json package-lock.json CHANGELOG.md
+            git commit -m "chore(release): preparar v${clean_ver}"
+          fi
+
+          notes_file="/tmp/release-notes-${clean_ver}.md"
+          node scripts/generate-changelog.mjs --version "$clean_ver" --release-notes > "$notes_file"
+
+          git push -u origin "$branch_name"
+          echo "branch=$branch_name" >> "$GITHUB_OUTPUT"
+          echo "version=$clean_ver" >> "$GITHUB_OUTPUT"
+          echo "notes_file=$notes_file" >> "$GITHUB_OUTPUT"
+
+      - name: Run Quality Gate before opening PR to main
+        run: |
+          npm ci
+          npm run ci
+
+      - name: Open Release PR (release/* -> main) awaiting human approval
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITFLOW_PAT || github.token }}
+          script: |
+            const fs = require('node:fs');
+            const head = '${{ steps.cut.outputs.branch }}';
+            const version = '${{ steps.cut.outputs.version }}';
+            const notesFile = '${{ steps.cut.outputs.notes_file }}';
+            const releaseNotes = fs.existsSync(notesFile) ? fs.readFileSync(notesFile, 'utf8').trim() : '';
+            const base = 'main';
+            const { owner, repo } = context.repo;
+
+            const existing = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${head}`,
+              base,
+            });
+
+            if (existing.data.length > 0) {
+              core.info(`PR já aberto: #${existing.data[0].number}`);
+              return;
+            }
+
+            const pr = await github.rest.pulls.create({
+              owner,
+              repo,
+              title: `release: v${version}`,
+              head,
+              base,
+              body: [
+                `## Release \`v${version}\``,
+                '',
+                `PR automático gerado pelo fluxo GitFlow (\`develop\` -> \`${head}\` -> \`main\`).`,
+                '',
+                '### Governança obrigatória',
+                '- [x] Branch criada a partir de `develop` e validada localmente no workflow.',
+                '- [ ] **Quality Gate Verdict** verde na esteira do PR.',
+                '- [ ] **Aprovação humana** obrigatória após o Quality Gate ficar verde.',
+                ...(releaseNotes ? ['', '---', '', releaseNotes] : []),
+              ].join('\n'),
+            });
+
+            core.summary
+              .addHeading(`Release PR criado: #${pr.data.number}`, 3)
+              .addRaw(`- **Origem:** \`${head}\`\n- **Destino:** \`main\`\n- **URL:** ${pr.data.html_url}\n`)
+              .write();
+
+  release-push-gate:
+    name: Validate release/* Quality Gate
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+    uses: ./.github/workflows/quality-gate.yml
+    with:
+      pr_head_ref: ${{ github.ref_name }}
+      pr_base_ref: main
+      pr_title: 'release: ${{ github.ref_name }}'
+
+  open-release-pr-on-push:
+    name: Auto-open PR (release/* -> main)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+    needs: release-push-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure PR release/* -> main exists (awaiting human approval)
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITFLOW_PAT || github.token }}
+          script: |
+            const head = context.ref.replace('refs/heads/', '');
+            const releaseTag = head.replace(/^release\//, '');
+            const base = 'main';
+            const { owner, repo } = context.repo;
+
+            const existing = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${head}`,
+              base,
+            });
+
+            if (existing.data.length > 0) {
+              core.info(`PR release->main já existe: #${existing.data[0].number}`);
+              return;
+            }
+
+            const pr = await github.rest.pulls.create({
+              owner,
+              repo,
+              title: `release: ${releaseTag}`,
+              head,
+              base,
+              body: [
+                `## Release \`${releaseTag}\``,
+                '',
+                `PR aberto automaticamente após o **Quality Gate** ficar verde na branch \`${head}\`.`,
+                '',
+                '### Governança obrigatória',
+                '- [x] Quality Gate executado e aprovado no commit atual.',
+                '- [ ] Revisão e **aprovação humana** obrigatória antes do merge em `main`.',
+              ].join('\n'),
+            });
+
+            core.info(`PR criado: ${pr.data.html_url}`);
+
+  open-hotfix-backport-pr:
+    name: Dual-PR · Auto-open hotfix/* -> develop
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.base.ref == 'main' &&
+      startsWith(github.event.pull_request.head.ref, 'hotfix/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure twin PR hotfix/* -> develop exists
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITFLOW_PAT || github.token }}
+          script: |
+            const mainPr = context.payload.pull_request;
+            const head = mainPr.head.ref;
+            const hotfixSlug = head.replace(/^hotfix\//, '');
+            const base = 'develop';
+            const { owner, repo } = context.repo;
+
+            const existing = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${head}`,
+              base,
+            });
+
+            if (existing.data.length > 0) {
+              core.info(`PR gêmeo hotfix->develop já existe: #${existing.data[0].number}`);
+              return;
+            }
+
+            const twinPr = await github.rest.pulls.create({
+              owner,
+              repo,
+              title: `hotfix: backport ${hotfixSlug} para develop`,
+              head,
+              base,
+              body: [
+                `## Backport obrigatório de Hotfix (\`${head}\` -> \`develop\`)`,
+                '',
+                `PR gêmeo aberto automaticamente a partir do PR de produção #${mainPr.number} (\`${head}\` -> \`main\`).`,
+                '',
+                '### Governança obrigatória',
+                '- [ ] Aguardar **Quality Gate Verdict** ficar verde na esteira.',
+                '- [ ] **Aprovação humana** obrigatória após o Quality Gate verde.',
+                '- [ ] Resolver eventuais conflitos com `develop` caso existam.',
+              ].join('\n'),
+            });
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: mainPr.number,
+              body: `🔄 **GitFlow Dual-PR:** Foi aberto automaticamente o PR gêmeo de backport para \`develop\`: #${twinPr.data.number}. Ambos os PRs exigem **Quality Gate verde** seguido de **aprovação humana**.`,
+            });
+
+  post-main-release-and-backmerge:
+    name: Tag Release & Sync main -> develop
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITFLOW_PAT || github.token }}
+
+      - name: Create Git Tag & GitHub Release if version is new
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITFLOW_PAT || github.token }}
+          script: |
+            const fs = require('node:fs');
+            const { execFileSync } = require('node:child_process');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            const tagName = `v${pkg.version}`;
+            const { owner, repo } = context.repo;
+
+            try {
+              await github.rest.repos.getReleaseByTag({ owner, repo, tag: tagName });
+              core.info(`Release ${tagName} já publicada.`);
+            } catch (err) {
+              if (err.status !== 404) throw err;
+              let releaseBody = '';
+              try {
+                releaseBody = execFileSync('node', ['scripts/generate-changelog.mjs', '--version', pkg.version, '--release-notes'], {
+                  encoding: 'utf8',
+                }).trim();
+              } catch (noteErr) {
+                core.warning(`Falha ao gerar release notes locais: ${noteErr.message}`);
+              }
+
+              const release = await github.rest.repos.createRelease({
+                owner,
+                repo,
+                tag_name: tagName,
+                target_commitish: context.sha,
+                name: `AuronForge Design System ${tagName}`,
+                ...(releaseBody ? { body: releaseBody } : { generate_release_notes: true }),
+              });
+              core.info(`GitHub Release criada: ${release.data.html_url}`);
+            }
+
+      - name: Open back-merge PR (main -> develop) if develop is behind main
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITFLOW_PAT || github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+
+            let comparison;
+            try {
+              comparison = await github.rest.repos.compareCommitsWithBasehead({
+                owner,
+                repo,
+                basehead: 'develop...main',
+              });
+            } catch (err) {
+              core.warning(`Não foi possível comparar develop...main (branch develop pode ainda não existir no remoto): ${err.message}`);
+              return;
+            }
+
+            if (comparison.data.ahead_by === 0) {
+              core.info('A branch develop já contém todos os commits de main.');
+              return;
+            }
+
+            const existing = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:main`,
+              base: 'develop',
+            });
+
+            if (existing.data.length > 0) {
+              core.info(`PR de back-merge main->develop já aberto: #${existing.data[0].number}`);
+              return;
+            }
+
+            const pr = await github.rest.pulls.create({
+              owner,
+              repo,
+              title: `chore(release): sincronizar main em develop`,
+              head: 'main',
+              base: 'develop',
+              body: [
+                '## Sincronização Pós-Release (`main` -> `develop`)',
+                '',
+                `A branch \`main\` está **${comparison.data.ahead_by} commit(s)** à frente de \`develop\`.`,
+                'Este PR garante que tags/commits de estabilização ou hotfix aplicados em produção retornem para `develop`.',
+                '',
+                '- [ ] Aguardar **Quality Gate Verdict** ficar verde.',
+                '- [ ] **Aprovação humana** obrigatória antes do merge.',
+              ].join('\n'),
+            });
+
+            core.info(`PR de back-merge criado: ${pr.data.html_url}`);

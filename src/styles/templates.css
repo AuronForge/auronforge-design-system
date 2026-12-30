@@ -1,0 +1,24 @@
+@import './organisms.css';
+
+[data-af-theme].af-page-shell {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+}
+
+[data-af-theme].af-page-shell > .af-page-main {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+[data-af-theme] .af-section {
+  padding-block: var(--af-layout-section);
+}
+
+[data-af-theme] .af-section-inner {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--af-layout-max);
+  margin-inline: auto;
+  padding-inline: var(--af-layout-gutter);
+}

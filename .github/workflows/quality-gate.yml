@@ -1,0 +1,243 @@
+name: Quality Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    branches:
+      - main
+      - develop
+      - 'release/**'
+  push:
+    branches:
+      - main
+      - develop
+      - 'release/**'
+      - 'hotfix/**'
+      - 'backmerge/**'
+  workflow_call:
+    inputs:
+      pr_head_ref:
+        required: false
+        type: string
+        default: ''
+      pr_base_ref:
+        required: false
+        type: string
+        default: ''
+      pr_title:
+        required: false
+        type: string
+        default: ''
+  workflow_dispatch:
+
+concurrency:
+  group: quality-gate-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  branch-and-pr-policy:
+    name: Branch & PR Title Policy
+    if: github.event_name == 'pull_request' || inputs.pr_head_ref != ''
+    runs-on: ubuntu-latest
+    env:
+      PR_HEAD_REF: ${{ github.event.pull_request.head.ref || inputs.pr_head_ref }}
+      PR_BASE_REF: ${{ github.event.pull_request.base.ref || inputs.pr_base_ref }}
+      PR_TITLE: ${{ github.event.pull_request.title || inputs.pr_title }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Validate GitFlow origin/target & Conventional PR Title
+        run: node scripts/check-branch-policy.mjs
+
+  static-checks:
+    name: Formatters, Linters & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Run ESLint (TypeScript, React Hooks & JSX A11y)
+        run: npm run lint:js
+
+      - name: Run Stylelint (CSS tokens & layers)
+        run: npm run lint:css
+
+      - name: Run strict TypeScript & public type contract checks
+        run: npm run typecheck
+
+  security-audit:
+    name: Security & Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Audit production/runtime dependencies (high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit full lockfile for critical vulnerabilities
+        run: npm audit --audit-level=critical
+
+      - name: Check Dependency Review availability
+        id: review
+        if: github.event_name == 'pull_request' && !github.event.repository.private
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { base, head } = context.payload.pull_request;
+            try {
+              await github.request('GET /repos/{owner}/{repo}/dependency-graph/compare/{basehead}', {
+                ...context.repo, basehead: base.sha + '...' + head.sha, per_page: 1,
+              });
+              core.setOutput('available', 'true');
+            } catch (error) {
+              if (error.status !== 403 || error.response?.headers?.['x-ratelimit-remaining'] === '0') throw error;
+              core.warning('Dependency Review indisponível (403). Auditando todo o lockfile com limite high.');
+              core.setOutput('available', 'false');
+            }
+
+      - name: Audit all npm dependencies when Dependency Review is unavailable
+        if: steps.review.outputs.available == 'false'
+        run: npm audit --include=dev --audit-level=high
+
+      - name: Dependency Review (public PRs)
+        if: steps.review.outputs.available == 'true'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  build-and-coverage:
+    name: Build, Package Contract & Coverage >= 90%
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build library package (dist/)
+        run: npm run build:lib
+
+      - name: Verify package exports & tarball integrity
+        run: |
+          npm run verify:exports
+          npm pack --dry-run --ignore-scripts
+
+      - name: Build documentation portal (SPA, Storybook & TypeDoc)
+        run: npm run build:portal
+
+      - name: Verify portal static artifacts
+        run: |
+          test -f site/index.html
+          test -f site/assets/index.js
+          test -f site/storybook/index.html
+          test -f site/api/index.html
+
+      - name: Run unit tests with V8 coverage gate (>= 90%)
+        run: npm run test:coverage
+
+      - name: Publish coverage summary to GitHub Step Summary
+        if: always()
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            if (!fs.existsSync("coverage/coverage-summary.json")) process.exit(0);
+            const total = JSON.parse(fs.readFileSync("coverage/coverage-summary.json", "utf8")).total;
+            const rows = [
+              "### Cobertura de Testes Unitários (Gate >= 90%)",
+              "| Métrica | Coberto / Total | Percentual | Meta |",
+              "| :--- | :---: | :---: | :---: |",
+              `| **Lines** | ${total.lines.covered}/${total.lines.total} | **${total.lines.pct}%** | >= 90% |`,
+              `| **Statements** | ${total.statements.covered}/${total.statements.total} | **${total.statements.pct}%** | >= 90% |`,
+              `| **Functions** | ${total.functions.covered}/${total.functions.total} | **${total.functions.pct}%** | >= 90% |`,
+              `| **Branches** | ${total.branches.covered}/${total.branches.total} | **${total.branches.pct}%** | >= 90% |`,
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, rows.join("\n") + "\n");
+          '
+
+      - name: Upload coverage report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report-${{ github.run_id }}
+          path: coverage/
+          retention-days: 14
+
+  quality-gate-verdict:
+    name: Quality Gate Verdict
+    if: always()
+    needs:
+      - branch-and-pr-policy
+      - static-checks
+      - security-audit
+      - build-and-coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate all Quality Gate jobs
+        env:
+          POLICY_RESULT: ${{ needs.branch-and-pr-policy.result }}
+          STATIC_RESULT: ${{ needs.static-checks.result }}
+          SECURITY_RESULT: ${{ needs.security-audit.result }}
+          BUILD_RESULT: ${{ needs.build-and-coverage.result }}
+        run: |
+          {
+            echo "### Quality Gate Verdict"
+            echo "| Gate | Resultado |"
+            echo "| :--- | :--- |"
+            echo "| **Branch & PR Title Policy** | \`$POLICY_RESULT\` |"
+            echo "| **Formatters, Linters & Typecheck** | \`$STATIC_RESULT\` |"
+            echo "| **Security & Dependency Audit** | \`$SECURITY_RESULT\` |"
+            echo "| **Build, Package Contract & Coverage >= 90%** | \`$BUILD_RESULT\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$POLICY_RESULT" != "success" ] && [ "$POLICY_RESULT" != "skipped" ]; then
+            echo "::error::Branch & PR Title Policy falhou ($POLICY_RESULT)."
+            exit 1
+          fi
+          if [ "$STATIC_RESULT" != "success" ]; then
+            echo "::error::Formatters, Linters & Typecheck falhou ($STATIC_RESULT)."
+            exit 1
+          fi
+          if [ "$SECURITY_RESULT" != "success" ]; then
+            echo "::error::Security & Dependency Audit falhou ($SECURITY_RESULT)."
+            exit 1
+          fi
+          if [ "$BUILD_RESULT" != "success" ]; then
+            echo "::error::Build, Package Contract & Coverage >= 90% falhou ($BUILD_RESULT)."
+            exit 1
+          fi
+          echo "Quality Gate aprovado — PR liberado para revisão e aprovação humana."
