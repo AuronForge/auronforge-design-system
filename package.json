@@ -49,6 +49,7 @@
     "lint:js": "eslint . --max-warnings 0",
     "lint:css": "stylelint \"src/styles/**/*.css\" \"docs/**/*.css\"",
     "lint": "npm run lint:js && npm run lint:css",
+    "pretypecheck": "npm run build:lib",
     "typecheck": "tsc --noEmit && tsc --noEmit --strict --skipLibCheck --module nodenext --target es2022 tests/atoms.types.ts tests/molecules.types.ts tests/organisms.types.ts",
     "verify:exports": "node scripts/verify-package-exports.mjs",
     "test:unit": "vitest run",
@@ -58,7 +59,7 @@
     "rulesets:apply": "node scripts/setup-github-rulesets.mjs",
     "changelog": "node scripts/generate-changelog.mjs",
     "changelog:dry-run": "node scripts/generate-changelog.mjs --dry-run",
-    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run build:lib && npm run verify:exports && npm run build:portal && npm run test:coverage"
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run verify:exports && npm run build:portal && npm run test:coverage"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,tsx}": [
