@@ -1,5 +1,9 @@
 # AuronForge Design System
 
+[![Documentação em preview | v0.5.0](https://img.shields.io/badge/Documenta%C3%A7%C3%A3o%20preview-v0.5.0-6d28d9)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/)
+[![Storybook em preview](https://img.shields.io/badge/Storybook-preview-ff4785?logo=storybook&logoColor=white)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/storybook/)
+[![API TypeDoc em preview](https://img.shields.io/badge/API%20TypeDoc-preview-3178c6)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/api/)
+
 Biblioteca privada de estilos e **29 componentes** para o Institucional e o AI Hub. Use CSS com HTML ou os componentes React 19 com tipos TypeScript.
 
 [Portal](site/index.html) · [Instalação](docs/instalacao.md) · [Guia de uso](docs/uso.md) · [Changelog](CHANGELOG.md) · [Tokens](src/tokens.json)
@@ -73,8 +77,11 @@ A governança do repositório é dividida em 3 workflows modulares em `.github/w
    - **Build Integral & Auditoria de Segurança**: compilação de `site/` + `Storybook` + `TypeDoc` e `npm audit` / `dependency-review`.
    - **Quality Gate Verdict**: check agregador único exigido pelos Rulesets antes de qualquer aprovação/merge.
 2. **[gitflow-automation.yml](.github/workflows/gitflow-automation.yml)** — Automação de PRs e Releases:
-   - **`feature/*` → `develop`**: PR manual validado pelo Quality Gate; exige aprovação humana após o gate ficar verde.
-   - **`develop` → `release/vX.Y.Z` → `main`**: ao criar/enviar push para `release/*` (ou acionar _Actions → Cut release/\* from develop_), roda o Quality Gate e **abre automaticamente o PR `release/* → main`** aguardando aprovação humana.
+   - Cada push em **`feature/*`** executa o Quality Gate, incluindo a validação SemVer e a consistência entre `package.json` e `package-lock.json`. Se o último commit passar e houver mudanças, o GitFlow abre um PR para **`develop`**. Novos pushes entram no mesmo PR automaticamente, preservando título, descrição e comentários. O merge exige as verificações do PR e aprovação humana.
+   - O corte de uma nova release falha se a tag `vX.Y.Z` já existir. A publicação da tag ocorre em `main`.
+   - Após o merge de `feature/*` em `develop`, o Quality Gate valida o resultado. Se houver uma release ativa com mudanças pendentes, o GitFlow abre ou reutiliza o PR **`develop` → `release/*`**. Com várias releases ativas, a promoção para até que haja um único destino.
+   - Sem release ativa, o GitFlow calcula a próxima versão a partir de `main`, dos commits pendentes e do título do PR. Mudanças incompatíveis têm prioridade e incrementam a versão maior, `feat` incrementa a menor e os demais casos incrementam a correção. A automação cria **`release/vX.Y.Z`** com versão e changelog, valida o pacote e abre o PR para **`main`**. O corte manual continua disponível pelo parâmetro `release_version`.
+   - Pushes em `release/*` também executam o Quality Gate e garantem um único PR aberto para `main`. Os merges continuam sujeitos à revisão humana.
    - **`hotfix/*` → `main` + `develop` (Dual-PR)**: ao abrir um PR `hotfix/* → main`, o workflow **abre automaticamente o PR gêmeo `hotfix/* → develop`** (ambos exigem Quality Gate verde + aprovação humana).
    - **Pós-merge em `main`**: cria automaticamente a **Git Tag + GitHub Release** (`vX.Y.Z`) e, caso `main` tenha commits além de `develop`, abre PR automático de sincronização `main → develop`.
 3. **[cd-vercel.yml](.github/workflows/cd-vercel.yml)** — Deploy automatizado na Vercel via [vercel.json](vercel.json):

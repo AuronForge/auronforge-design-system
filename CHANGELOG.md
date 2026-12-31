@@ -3,6 +3,28 @@
 Todas as mudanças notáveis do **AuronForge Design System** são documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [v0.6.0] - 2026-12-31
+
+### ✨ Novidades (Features)
+
+- **ci:** promover features integradas na develop para releases SemVer (`bd0fe19`)
+- estruturar design system v0.5.0, portal SPA e esteira GitFlow (`95fa5f9`)
+
+### 🐛 Correções (Fixes & Hotfixes)
+
+- **ci:** auditar lockfile quando a API de Dependency Review retornar 403 (`30b6612`)
+- gerar a biblioteca antes do build do portal na Vercel (`2522806`)
+- gerar a biblioteca antes do typecheck (`6406a74`)
+
+### 📚 Documentação
+
+- adicionar badges da documentação em preview (`ca5937d`)
+
+### 🔧 Manutenção & Qualidade
+
+- abrir PR para develop após validar feature (`37c6bc7`)
+- inicializar repositório com README (`9fc999e`)
+
 ## [v0.5.0] - 2026-12-30
 
 ### ✨ Novidades (Features)
