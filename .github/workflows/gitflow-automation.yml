@@ -9,6 +9,7 @@ on:
         type: string
   push:
     branches:
+      - 'feature/**'
       - 'release/**'
       - main
   pull_request:
@@ -23,6 +24,33 @@ permissions:
   issues: write
 
 jobs:
+  feature-push-gate:
+    if: github.event_name == 'push' && !github.event.deleted && startsWith(github.ref, 'refs/heads/feature/')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/quality-gate.yml
+    with:
+      pr_head_ref: ${{ github.ref_name }}
+      pr_base_ref: develop
+
+  open-feature-pr:
+    name: Ensure PR to develop
+    needs: feature-push-gate
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITFLOW_PAT || github.token }}
+          script: |
+            const { ensureFeaturePr } = await import(process.cwd() + '/scripts/feature-pr.mjs');
+            await ensureFeaturePr({ github, context, core });
+
   merged-feature-gate:
     if: >-
       github.event_name == 'pull_request' &&
@@ -78,11 +106,13 @@ jobs:
           RAW_VERSION: ${{ inputs.release_version || steps.plan.outputs.version }}
         run: |
           clean_ver="${RAW_VERSION#v}"
-          if ! echo "$clean_ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
-            echo "::error::Versão inválida '$RAW_VERSION'. Use formato SemVer (ex: 0.6.0)."
+          node scripts/check-version.mjs "$clean_ver"
+          branch_name="release/v${clean_ver}"
+
+          if git show-ref --verify --quiet "refs/tags/v$clean_ver"; then
+            echo "::error::A tag v$clean_ver já existe."
             exit 1
           fi
-          branch_name="release/v${clean_ver}"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
