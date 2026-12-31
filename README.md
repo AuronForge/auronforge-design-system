@@ -1,115 +1,335 @@
 # AuronForge Design System
 
-[![Documentação em preview | v0.5.0](https://img.shields.io/badge/Documenta%C3%A7%C3%A3o%20preview-v0.5.0-6d28d9)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/)
+![React](https://img.shields.io/badge/React-19.x-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8.x-646cff?logo=vite&logoColor=white)
+[![Quality Gate](https://github.com/AuronForge/auronforge-design-system/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/AuronForge/auronforge-design-system/actions/workflows/quality-gate.yml)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
+[![Documentação em preview](https://img.shields.io/badge/Portal%20SPA-preview-6d28d9)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/)
 [![Storybook em preview](https://img.shields.io/badge/Storybook-preview-ff4785?logo=storybook&logoColor=white)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/storybook/)
 [![API TypeDoc em preview](https://img.shields.io/badge/API%20TypeDoc-preview-3178c6)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/api/)
 
-Biblioteca privada de estilos e **29 componentes** para o Institucional e o AI Hub. Use CSS com HTML ou os componentes React 19 com tipos TypeScript.
+Design system oficial da **AuronForge** para o site **Institucional** e o **AI Hub**, com **design tokens W3C DTCG**, estilos CSS modulares para HTML semântico e **29 componentes React 19** tipados com **TypeScript**. Documentação unificada com Portal SPA, **Storybook** e **TypeDoc**.
 
-[Portal](site/index.html) · [Instalação](docs/instalacao.md) · [Guia de uso](docs/uso.md) · [Changelog](CHANGELOG.md) · [Tokens](src/tokens.json)
+[Instalação](docs/instalacao.md) · [Guia de Uso](docs/uso.md) · [Tokens W3C DTCG](src/tokens.json) · [Changelog](CHANGELOG.md) · [Guia de Contribuição](CONTRIBUTING.md) · [Licença](LICENSE)
 
-## Início rápido
+---
 
-Execute `npm run portal` para compilar e abrir o portal completo localmente (documentação SPA estilo MUI + Storybook em `/storybook/` + API TypeDoc em `/api/`).
+## 🎯 Sobre o Projeto
 
-Para integrar o pacote `0.5.0` em uma aplicação vizinha com React 19:
+O **AuronForge Design System** (`@auronforge/design-system`) estabelece a fundação visual, acessível e modular de todos os produtos web da AuronForge, oferecendo:
 
-```sh
-npm install --install-links "../auronforge-design-system"
-```
+- 🎨 **Design Tokens W3C DTCG** — fonte única de verdade (`src/tokens.json`) compilada em CSS custom properties (`--af-*`) com **4 superfícies semânticas** combináveis (`dark`, `light`, `petrol` e `ice`)
+- 🧩 **29 Componentes Prontos para Produção** — utilizáveis tanto com **HTML + CSS puro** quanto como componentes **React 19 + TypeScript**
+- 📚 **Portal Unificado de Documentação** — SPA interativa estilo MUI com busca rápida global (`Ctrl+K` / `Cmd+K`), integrada ao **Storybook** (`/storybook/`) e à referência **TypeDoc** (`/api/`)
+- ♿ **Acessibilidade WCAG AA** — contraste auditado nas quatro superfícies, navegação completa por teclado, `SkipLink`, landmarks semânticos e análise estática com `jsx-a11y`
+- 🛡️ **Governança & Qualidade Estrita** — cobertura unitária mínima de **90%**, validação automatizada dos contratos públicos de exportação e esteira **GitFlow + Vercel**
 
-```tsx
-import '@auronforge/design-system/styles.css'
-import { Button } from '@auronforge/design-system/react'
+### Organização por Função (estilo MUI)
 
-export function Voltar() {
-  return (
-    <div data-af-theme>
-      <Button href="/">Voltar ao início</Button>
-    </div>
-  )
-}
-```
-
-## Organização por função (estilo MUI)
-
-Os 29 componentes são organizados por função de interface no portal e no Storybook:
+Os **29 componentes** são organizados por função de interface no Portal SPA e no Storybook:
 
 | Categoria                   | Qtd. | Componentes                                                                                                                                   |
-| --------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Inputs (Ações)**          | 3    | `Button`, `IconButton`, `ActionGroup`                                                                                                         |
-| **Data Display (Exibição)** | 11   | `Typography`, `Eyebrow`, `Badge`, `Icon`, `BrandLogo`, `BrandLockup`, `BulletList`, `PrincipleMark`, `ContactItem`, `Divider`, `DotSeparator` |
-| **Surfaces (Superfícies)**  | 7    | `PillarCard`, `SectionHeader`, `HeroSection`, `PillarGrid`, `TimelineStep`, `TimelineSection`, `ContactSection`                               |
-| **Navigation (Navegação)**  | 4    | `Link`, `SkipLink`, `SiteHeader`, `SiteFooter`                                                                                                |
-| **Layout**                  | 3    | `PageShell`, `Section`, `StepTrack`                                                                                                           |
-| **Utils (Utilitários)**     | 1    | `VisuallyHidden`                                                                                                                              |
+| --------------------------- | :--: | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inputs (Ações)**          |  3   | `Button`, `IconButton`, `ActionGroup`                                                                                                         |
+| **Data Display (Exibição)** |  11  | `Typography`, `Eyebrow`, `Badge`, `Icon`, `BrandLogo`, `BrandLockup`, `BulletList`, `PrincipleMark`, `ContactItem`, `Divider`, `DotSeparator` |
+| **Surfaces (Superfícies)**  |  7   | `PillarCard`, `SectionHeader`, `HeroSection`, `PillarGrid`, `TimelineStep`, `TimelineSection`, `ContactSection`                               |
+| **Navigation (Navegação)**  |  4   | `Link`, `SkipLink`, `SiteHeader`, `SiteFooter`                                                                                                |
+| **Layout**                  |  3   | `PageShell`, `Section`, `StepTrack`                                                                                                           |
+| **Utils (Utilitários)**     |  1   | `VisuallyHidden`                                                                                                                              |
 
-## Scripts principais
+---
 
-```sh
-npm run dev              # Servidor Vite de desenvolvimento da documentação (SPA)
-npm run storybook        # Storybook em modo dev (porta 6006)
-npm run build            # Gera pacote em dist/ e site em site/
-npm run build:portal     # Gera site/, site/storybook e site/api
-npm run portal           # Compila todo o portal e inicia vite preview local
-npm run preview:portal   # Inicia vite preview do portal já compilado
-npm run format           # Formata todos os arquivos com Prettier
-npm run format:check     # Verifica formatação (bloqueante no CI)
-npm run lint             # Executa ESLint (TS + Hooks + JSX A11y) e Stylelint (CSS)
-npm run typecheck        # Valida contratos estritos de TypeScript
-npm run verify:exports   # Valida entrypoints públicos e exports em dist/
-npm run test:coverage    # Executa Vitest com gate de cobertura V8 >= 90%
-npm test                 # Cobertura >= 90% + Typecheck estrito
-npm run ci               # Reproduz localmente todo o Quality Gate da esteira
-npm run rulesets:dry-run # Exibe JSON dos Rulesets GitFlow para o GitHub
-npm run rulesets:apply   # Aplica Branch Rulesets no GitHub via GitHub CLI (gh)
+## 🚀 Tecnologias
+
+- **React**: v19.x _(peer dependency opcional para projetos que consomem apenas CSS)_
+- **TypeScript**: v5.9.x _(tipagem estática estrita e declarações `.d.ts`)_
+- **CSS Custom Properties & W3C DTCG**: tokens semânticos e arquitetura em camadas (`theme`, `atoms`, `molecules`, `organisms`, `templates`)
+- **Vite**: v8.x _(empacotamento da biblioteca em `dist/` e do portal em `site/`)_
+- **Storybook**: v11.x _(catálogo interativo de componentes com seletor de superfície `data-tone`)_
+- **TypeDoc**: v0.28.x _(referência automatizada de tipos e propriedades TypeScript)_
+- **Vitest**: v5.x _(testes unitários e cobertura V8 `>= 90%`)_
+
+---
+
+## ⚙️ Instalação e Execução
+
+### Pré-requisitos
+
+- **Node.js**: `22.x` (definido em `.nvmrc`)
+- **npm**: `10+`
+- **Git**
+
+### Executando o Portal de Documentação
+
+1. Clone o repositório:
+
+   ```bash
+   git clone https://github.com/AuronForge/auronforge-design-system.git
+   cd auronforge-design-system
+   ```
+
+2. Instale as dependências:
+
+   ```bash
+   npm install
+   ```
+
+3. Inicie o ambiente desejado:
+
+   ```bash
+   # Portal SPA de documentação em modo desenvolvimento (Vite)
+   npm run dev
+
+   # Catálogo interativo no Storybook (http://localhost:6006)
+   npm run storybook
+
+   # Portal completo compilado (SPA + /storybook/ + /api/) em preview local
+   npm run portal
+   ```
+
+### Integrando em uma Aplicação Consumidora
+
+1. Instale o pacote a partir do diretório local (ou artefato gerado via `npm pack`):
+
+   ```bash
+   npm install --install-links "../auronforge-design-system"
+   ```
+
+2. Importe a folha de estilos unificada e consuma os componentes React 19 dentro de um contêiner com `data-af-theme` (ou `PageShell`):
+
+   ```tsx
+   import '@auronforge/design-system/styles.css'
+   import { Button } from '@auronforge/design-system/react'
+
+   export function Voltar() {
+     return (
+       <div data-af-theme data-tone="dark">
+         <Button variant="gold" href="/">
+           Voltar ao início
+         </Button>
+       </div>
+     )
+   }
+   ```
+
+3. **Entrypoints públicos disponíveis**:
+   - `@auronforge/design-system/styles.css` — bundle CSS completo (tokens + todas as camadas)
+   - `@auronforge/design-system/theme.css` — apenas variáveis CSS (`--af-*`) e superfícies `data-tone`
+   - `@auronforge/design-system/atoms.css` | `molecules.css` | `organisms.css` | `templates.css` — camadas CSS granulares
+   - `@auronforge/design-system/tokens.json` — tokens brutos no padrão W3C DTCG
+   - `@auronforge/design-system/react` — os 29 componentes React 19 com tipos TypeScript
+
+---
+
+## 📦 Dependências de Qualidade de Código
+
+### 🔍 Linters
+
+- **ESLint 9** → Linting para TypeScript, React Hooks (`eslint-plugin-react-hooks`) e acessibilidade JSX (`eslint-plugin-jsx-a11y`) com tolerância zero a avisos (`--max-warnings 0`).
+- **Stylelint 17** → Padronização e validação estática das folhas CSS (`stylelint-config-standard`).
+
+### 🎨 Formatador
+
+- **Prettier 3** → Formatação automática para `.ts`, `.tsx`, `.js`, `.mjs`, `.css`, `.json`, `.md`, `.yml` e `.html`.
+
+### 🧪 Testes & Contratos Públicos
+
+- **Vitest + Coverage V8** → Suíte unitária com gate mínimo obrigatório de **90%** em `lines`, `statements`, `functions` e `branches`.
+- **Verificador de Exports** → Script dedicado (`scripts/verify-package-exports.mjs`) que valida todos os entrypoints e componentes compilados em `dist/`.
+
+### 📝 Geração de Changelog & Releases
+
+- **Automação SemVer** → Scripts nativos (`scripts/plan-release.mjs` e `scripts/generate-changelog.mjs`) que calculam a próxima versão e atualizam o `CHANGELOG.md` a partir de Conventional Commits.
+
+### 🪝 Git Hooks
+
+- **Husky** → Execução automática de hooks locais (`pre-commit` e `commit-msg`).
+- **Lint-Staged** → Aplica ESLint, Stylelint e Prettier apenas nos arquivos alterados antes do commit.
+
+---
+
+## 📖 Scripts Úteis
+
+- `npm run dev` → inicia o servidor Vite de desenvolvimento do Portal SPA.
+- `npm run storybook` → inicia o Storybook interativo na porta `6006`.
+- `npm run build` → compila a biblioteca (`dist/`) e a aplicação do portal (`site/`).
+- `npm run build:lib` → compila apenas o pacote distribuível em `dist/`.
+- `npm run build:portal` → compila Portal SPA (`site/`), Storybook (`site/storybook`) e TypeDoc (`site/api`).
+- `npm run portal` → compila todo o portal unificado e abre o `vite preview`.
+- `npm run preview:portal` → serve localmente o portal já compilado.
+
+### 🔍 Lint & Contratos
+
+- `npm run lint` → executa ESLint e Stylelint em todo o projeto.
+- `npm run lint:js` → verifica TypeScript/JavaScript/JSX sem tolerância a warnings.
+- `npm run lint:css` → verifica arquivos CSS do design system e da documentação.
+- `npm run typecheck` → compila a lib e valida contratos estritos de tipos TypeScript.
+- `npm run verify:exports` → valida os 9 subpaths públicos e os 29 componentes em `dist/`.
+
+### 🎨 Prettier
+
+- `npm run format` → formata todos os arquivos do repositório.
+- `npm run format:check` → verifica a formatação (bloqueante no CI).
+
+### 🧪 Testes & Quality Gate
+
+- `npm test` → executa testes com cobertura `>= 90%` + `typecheck` estrito.
+- `npm run test:unit` → executa a suíte unitária rápida no Vitest.
+- `npm run test:coverage` → gera relatório de cobertura V8 e valida os limiares de 90%.
+- `npm run ci` → reproduz localmente todas as etapas do Quality Gate da esteira.
+
+### 📝 Releases & Governança
+
+- `npm run changelog` → gera/atualiza o `CHANGELOG.md` com base nos commits recentes.
+- `npm run changelog:dry-run` → pré-visualiza o changelog no terminal sem gravar em disco.
+- `npm run rulesets:dry-run` → exibe o JSON dos Branch Rulesets GitFlow para o GitHub.
+- `npm run rulesets:apply` → aplica os Branch Rulesets no GitHub via GitHub CLI (`gh`).
+- `npm run prepare` → inicializa os hooks do Husky.
+
+---
+
+## 📄 Convenção de Commits
+
+Este projeto segue estritamente o padrão **[Conventional Commits](https://www.conventionalcommits.org/)** (validado em `commit-msg` e nos títulos de Pull Request). Exemplos:
+
+- `feat(atoms): adicionar estado de carregamento ao Button`
+- `fix(theme): ajustar token de contraste na superfície petrol`
+- `docs(portal): documentar exemplos de composição do PageShell`
+- `ci(gitflow): automatizar promoção de develop para release SemVer`
+
+---
+
+## 🛠 Estrutura do Projeto
+
+```text
+auronforge-design-system/
+ ├── .github/
+ │   ├── workflows/
+ │   │   ├── quality-gate.yml          # Gate bloqueante (política GitFlow, lint, tipos, testes >= 90%, build)
+ │   │   ├── gitflow-automation.yml    # Auto-PRs, corte de releases SemVer, tags e Dual-PR de hotfix
+ │   │   └── cd-vercel.yml             # Deploy contínuo Vercel Preview e Production
+ │   └── pull_request_template.md      # Template padronizado de Pull Request
+ ├── .husky/                           # Hooks Git (lint-staged e validação Conventional Commits)
+ ├── .storybook/                       # Configuração do Storybook 11 e decorator de superfícies
+ ├── docs/                             # Código-fonte do Portal SPA (estilo MUI) e guias Markdown
+ │   ├── galleries/                    # Rotas, busca rápida (Ctrl+K) e galerias interativas
+ │   ├── instalacao.md                 # Guia de instalação e integração
+ │   └── uso.md                        # Guia de uso por categoria funcional
+ ├── scripts/                          # Motor de tokens CSS, validadores de governança e automação SemVer
+ ├── src/
+ │   ├── components/                   # Componentes React 19 (atoms, molecules, organisms, templates) + Stories
+ │   ├── styles/                       # Folhas CSS modulares por camada + bundle unificado (styles.css)
+ │   ├── react.ts                      # Entrypoint público tipado (@auronforge/design-system/react)
+ │   └── tokens.json                   # Especificação de design tokens no formato W3C DTCG
+ ├── tests/                            # Testes unitários (Vitest) e testes estritos de tipos (.types.ts)
+ ├── CHANGELOG.md                      # Histórico automatizado de versões
+ ├── CONTRIBUTING.md                   # Guia completo de contribuição e padrões de engenharia
+ ├── LICENSE                           # Licença Apache 2.0
+ ├── package.json                      # Manifesto, scripts e mapa de exports públicos
+ ├── typedoc.json                      # Configuração da referência de API TypeScript
+ ├── vercel.json                       # Roteamento SPA + /storybook/ + /api/ na Vercel
+ ├── vite.config.ts                    # Build dual (biblioteca distribuível e portal web)
+ └── vitest.config.ts                  # Configuração de testes e thresholds V8 >= 90%
 ```
 
-## GitFlow, Quality Gates & CI/CD (Vercel)
+---
 
-A governança do repositório é dividida em 3 workflows modulares em `.github/workflows/`:
+## 🔄 Integração Contínua, GitFlow & CD (Vercel)
 
-1. **[quality-gate.yml](.github/workflows/quality-gate.yml)** — Gate obrigatório bloqueante em todos os PRs e pushes:
-   - **Branch & PR Title Policy** ([scripts/check-branch-policy.mjs](scripts/check-branch-policy.mjs)): valida origem/destino estritos do GitFlow e título no padrão **Conventional Commits**.
-   - **Formatters & Linters**: `Prettier`, `ESLint 9` (`typescript-eslint` + `react-hooks` + `jsx-a11y`) com `--max-warnings 0` e `Stylelint`.
-   - **Typecheck & Contrato Público**: `tsc --noEmit` + validação dos 8 entrypoints em `dist/` ([scripts/verify-package-exports.mjs](scripts/verify-package-exports.mjs)) + `npm pack --dry-run`.
-   - **Cobertura de Testes Unitários `>= 90%`**: `Vitest` + `@vitest/coverage-v8` exigindo mínimo de **90%** em `lines`, `statements`, `functions` e `branches`, com relatório publicado no resumo do PR.
-   - **Build Integral & Auditoria de Segurança**: compilação de `site/` + `Storybook` + `TypeDoc` e `npm audit` / `dependency-review`.
-   - **Quality Gate Verdict**: check agregador único exigido pelos Rulesets antes de qualquer aprovação/merge.
-2. **[gitflow-automation.yml](.github/workflows/gitflow-automation.yml)** — Automação de PRs e Releases:
-   - Cada push em **`feature/*`** executa o Quality Gate, incluindo a validação SemVer e a consistência entre `package.json` e `package-lock.json`. Se o último commit passar e houver mudanças, o GitFlow abre um PR para **`develop`**. Novos pushes entram no mesmo PR automaticamente, preservando título, descrição e comentários. O merge exige as verificações do PR e aprovação humana.
-   - O corte de uma nova release falha se a tag `vX.Y.Z` já existir. A publicação da tag ocorre em `main`.
-   - Após o merge de `feature/*` em `develop`, o Quality Gate valida o resultado. Se houver uma release ativa com mudanças pendentes, o GitFlow abre ou reutiliza o PR **`develop` → `release/*`**. Com várias releases ativas, a promoção para até que haja um único destino.
-   - Sem release ativa, o GitFlow calcula a próxima versão a partir de `main`, dos commits pendentes e do título do PR. Mudanças incompatíveis têm prioridade e incrementam a versão maior, `feat` incrementa a menor e os demais casos incrementam a correção. A automação cria **`release/vX.Y.Z`** com versão e changelog, valida o pacote e abre o PR para **`main`**. O corte manual continua disponível pelo parâmetro `release_version`.
-   - Pushes em `release/*` também executam o Quality Gate e garantem um único PR aberto para `main`. Os merges continuam sujeitos à revisão humana.
-   - **`hotfix/*` → `main` + `develop` (Dual-PR)**: ao abrir um PR `hotfix/* → main`, o workflow **abre automaticamente o PR gêmeo `hotfix/* → develop`** (ambos exigem Quality Gate verde + aprovação humana).
-   - **Pós-merge em `main`**: cria automaticamente a **Git Tag + GitHub Release** (`vX.Y.Z`) e, caso `main` tenha commits além de `develop`, abre PR automático de sincronização `main → develop`.
-3. **[cd-vercel.yml](.github/workflows/cd-vercel.yml)** — Deploy automatizado na Vercel via [vercel.json](vercel.json):
+A governança do repositório é dividida em **3 workflows modulares** em [`.github/workflows/`](.github/workflows/):
+
+1. **[`quality-gate.yml`](.github/workflows/quality-gate.yml)** — Gate obrigatório e bloqueante em todos os pushes e Pull Requests:
+   - **Branch & PR Title Policy** ([`scripts/check-branch-policy.mjs`](scripts/check-branch-policy.mjs)): garante transições estritas do GitFlow e títulos de PR em **Conventional Commits**.
+   - **Formatters & Linters**: `Prettier`, `ESLint 9` (`--max-warnings 0`) e `Stylelint`.
+   - **Typecheck & Contrato Público**: `tsc --noEmit`, validação de `dist/` ([`scripts/verify-package-exports.mjs`](scripts/verify-package-exports.mjs)), consistência SemVer (`package.json` vs `package-lock.json`) e `npm pack --dry-run`.
+   - **Cobertura Unitária `>= 90%`**: `Vitest` + `@vitest/coverage-v8` com resumo publicado diretamente no PR.
+   - **Build Integral & Segurança**: compilação de `site/` + `Storybook` + `TypeDoc` e auditoria de dependências (`dependency-review` / `npm audit`).
+   - **Quality Gate Verdict**: check agregador único exigido pelos Branch Rulesets antes de qualquer merge.
+
+2. **[`gitflow-automation.yml`](.github/workflows/gitflow-automation.yml)** — Automação de PRs e Releases SemVer:
+   - **Push em `feature/*`**: executa o Quality Gate e abre automaticamente o PR **`feature/*` → `develop`** (novos commits empilham no PR existente preservando histórico e revisões).
+   - **Promoção em `develop`**: após merge aprovado em `develop`, calcula automaticamente a próxima versão SemVer (`major`, `minor` ou `patch`), cria ou atualiza **`release/vX.Y.Z`** com `CHANGELOG.md` e abre o PR para **`main`**.
+   - **Dual-PR de `hotfix/*`**: ao abrir PR `hotfix/*` → `main`, abre automaticamente o PR gêmeo `hotfix/*` → `develop`.
+   - **Pós-merge em `main`**: publica automaticamente a **Git Tag + GitHub Release** (`vX.Y.Z`) e sincroniza `main` → `develop` quando necessário.
+
+3. **[`cd-vercel.yml`](.github/workflows/cd-vercel.yml)** — Deploy Contínuo na Vercel via [`vercel.json`](vercel.json):
    - Push em **`develop`** ou **`release/*`** → Quality Gate → **Vercel Preview** (comentando a URL de homologação no PR de release).
    - Push em **`main`** → Quality Gate → **Vercel Production**.
 
 ### Matriz de Transições GitFlow
 
-| Origem (`head`)          | Destino (`base`) | Permitido? | Automação & Ambiente                                                     |
-| ------------------------ | ---------------- | :--------: | ------------------------------------------------------------------------ |
-| `feature/*`              | `develop`        |    Sim     | Quality Gate + Aprovação humana → Deploy **Vercel Preview**              |
-| `feature/*` ou `develop` | `main`           | Bloqueado  | Rejeitado pelo `Branch & PR Title Policy`                                |
-| `develop` / `fix/*`      | `release/*`      |    Sim     | Estabilização de Release Candidate + **Vercel Preview**                  |
-| `release/*`              | `main`           |    Sim     | Auto-PR após gate verde + Aprovação humana → **Vercel Production** + Tag |
-| `hotfix/*`               | `main`           |    Sim     | Abre automaticamente PR gêmeo `hotfix/* → develop`                       |
-| `hotfix/*` / `main`      | `develop`        |    Sim     | Backport / sincronização pós-release com gate + aprovação                |
+| Origem (`head`)          | Destino (`base`) | Permitido? | Automação & Ambiente                                                    |
+| ------------------------ | ---------------- | :--------: | ----------------------------------------------------------------------- |
+| `feature/*`              | `develop`        |    Sim     | Auto-PR após gate verde + Aprovação humana → **Vercel Preview**         |
+| `feature/*` ou `develop` | `main`           | Bloqueado  | Rejeitado pelo `Branch & PR Title Policy`                               |
+| `develop` / `fix/*`      | `release/*`      |    Sim     | Estabilização de Release Candidate + **Vercel Preview**                 |
+| `release/*`              | `main`           |    Sim     | Auto-PR SemVer + Aprovação humana → **Vercel Production** + Tag/Release |
+| `hotfix/*`               | `main`           |    Sim     | Abre automaticamente PR gêmeo `hotfix/*` → `develop`                    |
+| `hotfix/*` / `main`      | `develop`        |    Sim     | Backport / sincronização pós-release com gate + aprovação               |
 
-### Configuração no GitHub + Vercel
+### Configuração de Secrets e Rulesets (GitHub + Vercel)
 
-1. **Vincule o projeto na Vercel**:
-   ```sh
+1. **Vincule o projeto localmente à Vercel** _(opcional para CLI)_:
+   ```bash
    npx vercel link
    ```
-2. **Cadastre os Secrets em _GitHub → Settings → Secrets and variables → Actions_**:
-   - `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (obrigatórios para deploy na Vercel).
-   - `GITFLOW_PAT` _(recomendado)_: Fine-grained Personal Access Token com permissões `Contents: Read and write` e `Pull requests: Read and write` para que PRs abertos automaticamente disparem eventos `pull_request` nativamente no GitHub.
-3. **Ative os Branch Rulesets (`main`, `develop` e `release/*`) com 1 comando**:
-   ```sh
-   npm run rulesets:apply -- --repo <owner>/<repo>
+2. **Configure os Repository Secrets em _GitHub → Settings → Secrets and variables → Actions_**:
+   - `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` — credenciais para deploy nos ambientes `preview` e `production`.
+   - `GITFLOW_PAT` _(recomendado)_ — Fine-grained Personal Access Token (`Contents: Read & write` e `Pull requests: Read & write`) para que PRs criados automaticamente disparem workflows nativos.
+3. **Aplique os Branch Rulesets (`main`, `develop` e `release/*`)**:
+   ```bash
+   npm run rulesets:apply -- --repo AuronForge/auronforge-design-system
    ```
-   Isso exige **1+ aprovação humana**, invalida aprovações anteriores a cada novo push (`dismiss_stale_reviews_on_push`), bloqueia `force-push`/deleção e exige o status check **`Quality Gate Verdict`** verde antes do merge.
+
+---
+
+## 📜 Licença
+
+Este projeto está licenciado sob a [Licença Apache 2.0](LICENSE).
+
+---
+
+## 🤝 Contribuições
+
+Para contribuir com o **AuronForge Design System**:
+
+1. Sincronize a branch `develop` (`git checkout develop && git pull origin develop`)
+2. Crie uma branch para sua entrega (`git checkout -b feature/nova-funcionalidade`)
+3. Realize seus commits seguindo **Conventional Commits**
+4. Valide localmente todo o gate de qualidade (`npm run ci`)
+5. Envie a branch (`git push -u origin feature/nova-funcionalidade`) — a automação validará o gate e abrirá o Pull Request para `develop`
+
+### 📋 Diretrizes Detalhadas
+
+Para informações completas sobre arquitetura e padrões de engenharia, consulte nosso **[Guia de Contribuição](CONTRIBUTING.md)**, que inclui:
+
+- 🚀 **Configuração de ambiente** com Node.js 22 e extensões recomendadas
+- 🔄 **Fluxo de trabalho GitFlow** e política automatizada de branches
+- 📝 **Padrões de código** React 19, TypeScript estrito, Atomic Design e tokens W3C DTCG
+- 🧪 **Estratégias de teste** unitário e de tipos com cobertura mínima de 90%
+- 📄 **Convenções de commit e PR** com Conventional Commits
+- 🎨 **Guidelines de UI/UX e Acessibilidade** (4 superfícies `data-tone` e WCAG AA)
+- 🔍 **Processo de code review** e checklist de governança
+- 📚 **Padrões de documentação** para Portal SPA, Storybook e TypeDoc
+
+### Resumo dos Padrões
+
+- ✅ Seguir arquitetura de tokens W3C DTCG (`--af-*`) sem valores mágicos hardcoded
+- ✅ Testes unitários e de tipos obrigatórios (cobertura mínima **90%** em todas as métricas)
+- ✅ Acessibilidade validada (`jsx-a11y`, navegação por teclado e contraste nas 4 superfícies)
+- ✅ Code review humano obrigatório com `Quality Gate Verdict` verde antes do merge
+- ✅ Conventional Commits, ESLint (`--max-warnings 0`), Stylelint e Prettier obrigatórios
+
+---
+
+## 👨‍💻 Equipe de Desenvolvimento
+
+**José Eduardo Trindade E Marques**  
+_Arquiteto de Software & Tech Lead_  
+Empresa: **AuronForge** 🚀  
+Email: <edu.temarques@gmail.com>  
+LinkedIn: [linkedin.com/in/edu-marques29](https://www.linkedin.com/in/edu-marques29/)
+
+---
