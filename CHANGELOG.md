@@ -3,6 +3,12 @@
 Todas as mudanças notáveis do **AuronForge Design System** são documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [v0.6.1] - 2026-12-31
+
+### 📚 Documentação
+
+- atualizar documentação e licença do repositório (`5c126d9`)
+
 ## [v0.6.0] - 2026-12-31
 
 ### ✨ Novidades (Features)
