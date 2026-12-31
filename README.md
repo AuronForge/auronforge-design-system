@@ -1,5 +1,9 @@
 # AuronForge Design System
 
+[![Documentação em preview | v0.5.0](https://img.shields.io/badge/Documenta%C3%A7%C3%A3o%20preview-v0.5.0-6d28d9)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/)
+[![Storybook em preview](https://img.shields.io/badge/Storybook-preview-ff4785?logo=storybook&logoColor=white)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/storybook/)
+[![API TypeDoc em preview](https://img.shields.io/badge/API%20TypeDoc-preview-3178c6)](https://auronforge-design-system-mapq184d0-eduk29s-projects.vercel.app/api/)
+
 Biblioteca privada de estilos e **29 componentes** para o Institucional e o AI Hub. Use CSS com HTML ou os componentes React 19 com tipos TypeScript.
 
 [Portal](site/index.html) · [Instalação](docs/instalacao.md) · [Guia de uso](docs/uso.md) · [Changelog](CHANGELOG.md) · [Tokens](src/tokens.json)
